@@ -2,51 +2,96 @@ import java.util.Arrays;
 
 /**
  * Elke instantie van deze klasse slaat een reeks int-waarden op.
+ * 
+ * 
  */
 public class IntList {
 	
+	private class Knoop {
+		int element;
+		Knoop volgende;
+		
+		Knoop(int element, Knoop volgende) {
+			this.element = element;
+			this.volgende = volgende;
+		}
+	}
+	
+	private Knoop[] getKnopen() {
+		Knoop[] result = new Knoop[lengte];
+		Knoop k = eerste;
+		for (int i = 0; i < result.length; i++) {
+			result[i] = k;
+			k = k.volgende;
+		}
+		return result;
+	}
+	
 	/**
-	 * @invar | elementen != null
-	 * 
+	 * @invar | 0 <= lengte
+	 * @invar | Arrays.stream(getKnopen()).allMatch(k -> k != null)
+	 * @invar | lengte == 0 || getKnopen()[lengte - 1].volgende == null
+	 */
+	private int lengte;
+	/**
+	 * @representationObjects | getKnopen()
 	 * @representationObject
 	 */
-	private int[] elementen;
+	private Knoop eerste;
 	
 	/**
 	 * @post | result != null
 	 * @creates | result
 	 */
-	public int[] getElementen() { return elementen.clone(); }
+	public int[] getElementen() {
+		int[] result = new int[lengte];
+		Knoop k = eerste;
+		for (int i = 0; i < lengte; i++) {
+			result[i] = k.element;
+			k = k.volgende;
+		}
+		return result;
+	}
 	
 	/**
 	 * @post | result == getElementen().length
 	 */
-	public int getLengte() { return elementen.length; }
+	public int getLengte() { return lengte; }
 	
 	/**
 	 * @pre | 0 <= index && index < getLengte()
 	 * @post | result == getElementen()[index]
 	 */
-	public int getElement(int index) { return elementen[index]; }
+	public int getElement(int index) {
+		Knoop k = eerste;
+		while (index > 0) {
+			k = k.volgende;
+			index--;
+		}
+		return k.element;
+	}
 
 	/**
 	 * @post | getLengte() == 0
 	 */
-	public IntList() {
-		elementen = new int[] {};
-	}
+	public IntList() {}
 	
 	/**
 	 * @mutates | this
-	 * @post | getLengte() == old(getLengte()) + 1
-	 * @post | getElement(old(getLengte())) == element
+	 * @post | getLengte() == old(getLengte() + 1)
 	 * @post | Arrays.equals(getElementen(), 0, old(getLengte()), old(getElementen()), 0, old(getLengte()))
+	 * @post | getElement(old(getLengte())) == element
 	 */
 	public void add(int element) {
-		int[] newElementen = new int[elementen.length + 1];
-		System.arraycopy(elementen, 0, newElementen, 0, elementen.length);
-		newElementen[elementen.length] = element;
-		elementen = newElementen;
+		if (lengte == 0) {
+			eerste = new Knoop(element, null);
+		} else {
+			Knoop k = eerste;
+			while (k.volgende != null)
+				k = k.volgende;
+			k.volgende = new Knoop(element, null);
+		}
+		lengte++;
 	}
 	
 	/**
@@ -56,9 +101,16 @@ public class IntList {
 	 * @post | Arrays.equals(getElementen(), 0, getLengte(), old(getElementen()), 0, getLengte())
 	 */
 	public void removeLast() {
-		int[] newElementen = new int[elementen.length - 1];
-		System.arraycopy(elementen, 0, newElementen, 0, newElementen.length);
-		elementen = newElementen;
+		if (lengte == 1) {
+			eerste = null;
+		} else {
+			Knoop k = eerste;
+			while (k.volgende.volgende != null)
+				k = k.volgende;
+			k.volgende = null;
+		}
+		lengte--;
 	}
-
+	
 }
+
